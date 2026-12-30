@@ -1,5 +1,7 @@
 # Economic Protocol Verifier (EPV)
 
+[GitHub source preview v0.1.0-rc.1](https://github.com/Aayush-Kadam/economic-protocol-verifier/releases/tag/v0.1.0-rc.1) includes reproduction instructions and the validation record. This software release does not establish peer review or independent replication.
+
 EPV is a research-preview framework for **bounded** verification and finite synthesis of selected economic protocols. It combines typed finite semantics, exhaustive and SMT-backed checking, replayable minimal counterexamples, and independently checked Alethe proof certificates for specific compiled obligations.
 
 EPV does not prove arbitrary markets or universal economic theorems. Its economic-semantics-to-logic translation is trusted, synthesis searches tiny declared classes, and all results are limited to explicit finite bounds.
