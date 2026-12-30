@@ -152,13 +152,19 @@ def write_bundle(m: DeterministicDirectMechanism, prop: str, directory: Path, ch
     return directory
 
 
+def _valid_commit(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+
+
 def validate_bundle(m: DeterministicDirectMechanism, prop: str, directory: Path, checker: Path, timeout: float = 60) -> CheckerResult:
     try:
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         problem = (directory / "problem.smt2").read_bytes(); proof = (directory / "proof.alethe").read_bytes()
     except (OSError, ValueError) as exc: return CheckerResult(CheckerStatus.REJECTED, "", str(exc))
+    if not isinstance(manifest, dict):
+        return CheckerResult(CheckerStatus.REJECTED, "", "certificate manifest must be a JSON object")
     expected = proof_problem(m, prop)
-    bindings = manifest.get("schema") == SCHEMA and manifest.get("assurance") == "V3_BOUNDED" and manifest.get("property") == prop and manifest.get("property_version") == PROPERTY_VERSION and manifest.get("mechanism_hash") == mechanism_hash(m) and manifest.get("mechanism") == mechanism_document(m) and manifest.get("domain") == _domain(m) and manifest.get("assumptions") == [asdict(a) for a in sorted(m.assumptions)] and manifest.get("logical_problem_hash") == sha256(problem) and manifest.get("proof_hash") == sha256(proof) and manifest.get("proof_format") == "alethe" and manifest.get("producer") == PRODUCER and manifest.get("checker") == {"name":"carcara", "version":CHECKER_VERSION, "required_result":"valid"} and isinstance(manifest.get("epv_commit"), str) and len(manifest["epv_commit"]) == 40 and problem == expected
+    bindings = manifest.get("schema") == SCHEMA and manifest.get("assurance") == "V3_BOUNDED" and manifest.get("property") == prop and manifest.get("property_version") == PROPERTY_VERSION and manifest.get("mechanism_hash") == mechanism_hash(m) and manifest.get("mechanism") == mechanism_document(m) and manifest.get("domain") == _domain(m) and manifest.get("assumptions") == [asdict(a) for a in sorted(m.assumptions)] and manifest.get("logical_problem_hash") == sha256(problem) and manifest.get("proof_hash") == sha256(proof) and manifest.get("proof_format") == "alethe" and manifest.get("producer") == PRODUCER and manifest.get("checker") == {"name":"carcara", "version":CHECKER_VERSION, "required_result":"valid"} and _valid_commit(manifest.get("epv_commit")) and problem == expected
     if not bindings: return CheckerResult(CheckerStatus.REJECTED, "", "certificate binding mismatch")
     return check_alethe(checker, directory / "proof.alethe", directory / "problem.smt2", timeout)
 
@@ -179,11 +185,13 @@ def validate_domain_bundle(domain_family: str, semantics_version: str, semantic_
     try:
         manifest=json.loads((directory/"manifest.json").read_text(encoding="utf-8")); problem=(directory/"problem.smt2").read_bytes(); proof=(directory/"proof.alethe").read_bytes()
     except (OSError,ValueError) as exc: return CheckerResult(CheckerStatus.REJECTED,"",str(exc))
+    if not isinstance(manifest, dict):
+        return CheckerResult(CheckerStatus.REJECTED, "", "certificate manifest must be a JSON object")
     expected=truth_problem(violations)
     binding=manifest=={"schema":"epv-domain-proof-certificate-v1","assurance":"V3_BOUNDED","domain_family":domain_family,
               "domain_semantics_version":semantics_version,"mechanism_hash":semantic_hash,"property_id":property_id,
               "logical_problem_hash":sha256(problem),"proof_hash":sha256(proof),"proof_format":"alethe","producer":PRODUCER,
               "checker":{"name":"carcara","version":CHECKER_VERSION,"required_result":"valid"},"epv_commit":manifest.get("epv_commit")}
-    if not binding or not isinstance(manifest.get("epv_commit"),str) or len(manifest["epv_commit"])!=40 or problem!=expected:
+    if not binding or not _valid_commit(manifest.get("epv_commit")) or problem!=expected:
         return CheckerResult(CheckerStatus.REJECTED,"","certificate binding mismatch")
     return check_alethe(checker,directory/"proof.alethe",directory/"problem.smt2",timeout)
