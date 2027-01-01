@@ -62,6 +62,7 @@ def _violations(m: DeterministicDirectMechanism, prop: str) -> list[bool]:
     elif prop == "feasibility":
         out.extend(not m.feasible(m.outcome(r).allocation) for r in m.domain.report_profiles())
     elif prop == "allocative_efficiency":
+        m.require_feasible_comparators()
         for types in m.domain.type_profiles():
             chosen = m.welfare(types, m.outcome(types).allocation)
             out.extend(m.welfare(types, a) > chosen for a in m.feasible_allocations)

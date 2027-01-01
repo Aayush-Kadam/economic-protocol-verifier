@@ -104,9 +104,13 @@ def compile_property(mechanism: DeterministicDirectMechanism, property_name: str
     elif property_name == "feasibility":
         for reports in mechanism.domain.report_profiles():
             allocation = mechanism.outcome(reports).allocation
-            cases.append(WitnessCase(Predicate(">", sum(allocation.quantities, Fraction(0)), Fraction(1)),
-                                     _payload(reports=reports)))
+            predicate = Predicate(">", sum(allocation.quantities, Fraction(0)), Fraction(1))
+            feasible = mechanism.feasible(allocation)
+            if type(feasible) is not bool or predicate.holds() != (not feasible):
+                raise ValueError("unsupported feasibility semantics: grounded single-item predicate disagrees with EIR")
+            cases.append(WitnessCase(predicate, _payload(reports=reports)))
     elif property_name == "allocative_efficiency":
+        mechanism.require_feasible_comparators()
         for types in mechanism.domain.type_profiles():
             chosen = mechanism.outcome(types).allocation
             chosen_welfare = mechanism.welfare(types, chosen)
