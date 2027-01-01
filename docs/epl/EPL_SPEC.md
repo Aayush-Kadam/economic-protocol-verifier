@@ -8,3 +8,5 @@ Supported allocation rules are `highest_report`, `all_agents`, and `agent_zero`.
 
 Unknown fields, floats, unsupported rules, ambiguous signs, mismatched type/report domains, non-two-agent elaboration, and unrecognized assumptions fail closed. EPL contains no execution, extension, import, or host-language escape facility.
 
+
+Property assurance is per predicate. `allocative_efficiency` is the finite relative-welfare comparison against declared feasible alternatives, and does not establish feasibility of the selected outcome. For standard allocative efficiency request both `feasibility` and `allocative_efficiency`. The intentional double-allocation mutant is a useful counterexample: its feasibility is falsified even when its relative welfare comparison is verified. See [auction semantics](../theory/AUCTIONS.md).

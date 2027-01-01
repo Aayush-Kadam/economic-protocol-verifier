@@ -114,6 +114,14 @@ class DeterministicDirectMechanism:
         for reports in self.domain.report_profiles():
             self._validate_outcome(self.rule(reports))
 
+    def require_feasible_comparators(self) -> None:
+        """Reject malformed efficiency comparison sets before any verdict."""
+        for alternative in self.feasible_allocations:
+            if not isinstance(alternative, Allocation) or len(alternative.quantities) != len(self.agents):
+                raise ValueError("declared efficiency comparison allocation has invalid arity")
+            if self.feasible(alternative) is not True:
+                raise ValueError("declared efficiency comparison allocation is infeasible")
+
     def _validate_outcome(self, outcome: Outcome) -> None:
         if len(outcome.allocation.quantities) != len(self.agents):
             raise ValueError("allocation arity must match agents")

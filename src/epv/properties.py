@@ -112,14 +112,13 @@ def check_feasibility(mechanism: DeterministicDirectMechanism) -> VerificationRe
 
 
 def check_allocative_efficiency(mechanism: DeterministicDirectMechanism) -> VerificationResult:
+    mechanism.require_feasible_comparators()
     checked = 0
     for types in mechanism.domain.type_profiles():
         checked += 1
         chosen = mechanism.outcome(types).allocation
         chosen_welfare = mechanism.welfare(types, chosen)
         for alternative in mechanism.feasible_allocations:
-            if not mechanism.feasible(alternative):
-                raise ValueError("declared efficiency comparison allocation is infeasible")
             alternative_welfare = mechanism.welfare(types, alternative)
             if alternative_welfare > chosen_welfare:
                 return VerificationResult("allocative_efficiency", Status.FALSIFIED, AssuranceLevel.V1, checked, {

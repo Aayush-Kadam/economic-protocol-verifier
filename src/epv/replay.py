@@ -30,6 +30,7 @@ def replay_case(mechanism: DeterministicDirectMechanism, property_name: str, cas
     if property_name == "feasibility":
         return not mechanism.feasible(mechanism.outcome(_profile(data["reports"])).allocation)
     if property_name == "allocative_efficiency":
+        mechanism.require_feasible_comparators()
         types = _profile(data["true_types"])
         chosen = mechanism.outcome(types).allocation
         alternative = mechanism.feasible_allocations[int(data["alternative_index"])]
