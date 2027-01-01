@@ -59,6 +59,7 @@ The canonical explanation is [TRUST_AND_ASSURANCE.md](TRUST_AND_ASSURANCE.md).
 - [Quickstart](docs/QUICKSTART.md)
 - [Property registry](docs/PROPERTY_REGISTRY.md) and [machine-readable registry](property-registry.json)
 - [Restricted Lean translation correctness pilot](research/restricted_auction/README.md) (separate research fragment; core assurance unchanged)
+- [Restricted two-stage EIR composition pilot](research/two_stage/README.md) (separate research fragment; adverse dynamic incentive examples, core assurance unchanged)
 - [Certificates](docs/CERTIFICATES.md)
 - [Synthesis and repair](docs/SYNTHESIS.md)
 - [Benchmark manifest](benchmarks/manifest.json)
